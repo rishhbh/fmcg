@@ -9,3 +9,9 @@ export {
   type GroqCompletionUsage,
   type GroqCompletionResult,
 } from './groq.client';
+export {
+  UpstashRedisClient,
+  upstashRedisClient,
+  type IRedisClient,
+  type UpstashRedisClientConfig,
+} from './redis.client';

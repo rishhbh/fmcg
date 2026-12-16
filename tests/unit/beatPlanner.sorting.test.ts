@@ -7,6 +7,12 @@ import {
   OutletRecord,
 } from '../../src/repositories';
 import { GeoDistanceCalculator } from '../../src/utils/haversine';
+import {
+    describe,
+    it,
+    expect,
+    jest
+} from '@jest/globals';
 
 describe('BeatPlannerService - Outlet Distance Sorting (Unit)', () => {
   const repId = 'rep-1';
@@ -45,7 +51,7 @@ describe('BeatPlannerService - Outlet Distance Sorting (Unit)', () => {
 
   function createService(visitedIds: string[] = []): BeatPlannerService {
     const salesRepRepo: ISalesRepRepository = {
-      findById: jest.fn().mockResolvedValue({
+      findById: jest.fn<ISalesRepRepository['findById']>().mockResolvedValue({
         id: repId,
         name: 'Rahul Verma',
         phone: '+91-9876543210',
@@ -54,7 +60,7 @@ describe('BeatPlannerService - Outlet Distance Sorting (Unit)', () => {
     };
 
     const beatRepo: IBeatRepository = {
-      findByRepAndDay: jest.fn().mockResolvedValue({
+      findByRepAndDay: jest.fn<IBeatRepository['findByRepAndDay']>().mockResolvedValue({
         id: beatId,
         name: 'North Market Beat',
         sales_rep_id: repId,
@@ -63,13 +69,15 @@ describe('BeatPlannerService - Outlet Distance Sorting (Unit)', () => {
     };
 
     const outletRepo: IOutletRepository = {
-      findById: jest.fn(),
-      findByBeatId: jest.fn().mockResolvedValue(unsortedOutlets),
+      findById: jest.fn<IOutletRepository['findById']>(),
+      findByBeatId: jest.fn<IOutletRepository['findByBeatId']>().mockResolvedValue(unsortedOutlets),
     };
 
     const visitRepo: IVisitRepository = {
-      create: jest.fn(),
-      findVisitedOutletIdsInRange: jest.fn().mockResolvedValue(new Set(visitedIds)),
+      create: jest.fn<IVisitRepository['create']>(),
+      findVisitedOutletIdsInRange: jest
+        .fn<IVisitRepository['findVisitedOutletIdsInRange']>()
+        .mockResolvedValue(new Set(visitedIds)),
     };
 
     return new BeatPlannerService(

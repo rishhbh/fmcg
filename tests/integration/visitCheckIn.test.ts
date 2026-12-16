@@ -2,6 +2,14 @@ import request from 'supertest';
 import app from '../../src/app';
 import { Beat, Distributor, Outlet, SalesRep, Visit } from '../../src/models';
 import { InMemoryMongoHelper } from '../helpers/mongoMemory';
+import {
+    describe,
+    it,
+    expect,
+    beforeAll,
+    afterAll,
+    beforeEach,
+} from '@jest/globals';
 
 describe('POST /api/v1/visits/check-in (Integration)', () => {
   const mongo = new InMemoryMongoHelper();

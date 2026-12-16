@@ -2,7 +2,9 @@ import express, { Application, NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { getDBStatus } from './config/db';
 import logger from './config/logger';
+import { rateLimiters } from './config/rateLimits';
 import { AppError, BusinessRuleError } from './errors/AppError';
+import { rateLimit } from './middleware/rateLimit.middleware';
 import { createV1Router } from './routes';
 
 export const app: Application = express();
@@ -27,7 +29,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   next();
 });
 
-app.get('/health', (_req: Request, res: Response) => {
+app.get('/health', rateLimit(rateLimiters.health), (_req: Request, res: Response) => {
   res.status(200).json({
     status: 'ok',
     db: getDBStatus(),

@@ -3,6 +3,14 @@ import app from '../../src/app';
 import { Beat, Distributor, Order, Outlet, Product, SalesRep, Visit } from '../../src/models';
 import { OrderRepository } from '../../src/repositories';
 import { InMemoryMongoHelper } from '../helpers/mongoMemory';
+import {
+    describe,
+    it,
+    expect,
+    beforeAll,
+    afterAll,
+    beforeEach,
+} from '@jest/globals';
 
 describe('POST /api/v1/orders (Integration)', () => {
   const mongo = new InMemoryMongoHelper();
@@ -174,8 +182,8 @@ describe('POST /api/v1/orders (Integration)', () => {
         outlet_id: outletId,
         total_amount: 9000,
         items: [
-          { sku_code: 'SKU-FMCG-001', qty: 5 },
-          { sku_code: 'SKU-FMCG-002', qty: 2 },
+          { sku_code: 'SKU-FMCG-001', qty: 5, unit_price: 35 },
+          { sku_code: 'SKU-FMCG-002', qty: 2, unit_price: 150 },
         ],
       }),
     ).rejects.toMatchObject({ code: 'CREDIT_LIMIT_EXCEEDED' });

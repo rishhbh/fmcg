@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import { BeatPlannerController } from '../controllers/beatPlanner.controller';
+import { rateLimiters } from '../config/rateLimits';
+import { rateLimit } from '../middleware/rateLimit.middleware';
 import { validateRequest } from '../middleware/validate.middleware';
 import {
   BeatRepository,
@@ -25,6 +27,7 @@ export function createRepRouter(): Router {
 
   router.get(
     '/:repId/beat-plan',
+    rateLimit(rateLimiters.beatPlan),
     validateRequest(getBeatPlanSchema),
     beatPlannerController.getBeatPlan,
   );

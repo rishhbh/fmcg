@@ -43,6 +43,8 @@ const PORT = parsePort(process.env.PORT, 3000);
 const MONGODB_URI = process.env.MONGODB_URI?.trim() || 'mongodb://127.0.0.1:27017/fmcg';
 const GROQ_API_KEY = process.env.GROQ_API_KEY?.trim() || undefined;
 const GROQ_MODEL = process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-20b';
+const UPSTASH_REDIS_REST_URL = process.env.UPSTASH_REDIS_REST_URL?.trim() || undefined;
+const UPSTASH_REDIS_REST_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN?.trim() || undefined;
 
 export const env = Object.freeze({
   NODE_ENV,
@@ -51,6 +53,8 @@ export const env = Object.freeze({
   MONGODB_URI,
   GROQ_API_KEY,
   GROQ_MODEL,
+  UPSTASH_REDIS_REST_URL,
+  UPSTASH_REDIS_REST_TOKEN,
 });
 
 export default env;

@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { groqClient } from '../clients';
 import { OrderController } from '../controllers/order.controller';
+import { rateLimiters } from '../config/rateLimits';
+import { rateLimit } from '../middleware/rateLimit.middleware';
 import { validateRequest } from '../middleware/validate.middleware';
 import {
   OrderRepository,
@@ -28,8 +30,18 @@ export function createOrderRouter(): Router {
   const orderNoteParserService = new OrderNoteParserService(productRepository, groqClient);
   const orderController = new OrderController(orderService, orderNoteParserService);
 
-  router.post('/', validateRequest(createOrderSchema), orderController.createOrder);
-  router.post('/parse-note', validateRequest(parseOrderNoteSchema), orderController.parseNote);
+  router.post(
+    '/',
+    rateLimit(rateLimiters.createOrder),
+    validateRequest(createOrderSchema),
+    orderController.createOrder,
+  );
+  router.post(
+    '/parse-note',
+    rateLimit(rateLimiters.parseOrderNote),
+    validateRequest(parseOrderNoteSchema),
+    orderController.parseNote,
+  );
 
   return router;
 }

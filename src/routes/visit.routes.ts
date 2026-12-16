@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import { VisitController } from '../controllers/visit.controller';
+import { rateLimiters } from '../config/rateLimits';
+import { rateLimit } from '../middleware/rateLimit.middleware';
 import { validateRequest } from '../middleware/validate.middleware';
 import {
   OutletRepository,
@@ -22,7 +24,12 @@ export function createVisitRouter(): Router {
   );
   const visitController = new VisitController(visitService);
 
-  router.post('/check-in', validateRequest(checkInSchema), visitController.checkIn);
+  router.post(
+    '/check-in',
+    rateLimit(rateLimiters.visitCheckIn),
+    validateRequest(checkInSchema),
+    visitController.checkIn,
+  );
 
   return router;
 }
