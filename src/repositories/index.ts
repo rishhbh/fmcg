@@ -13,4 +13,9 @@ export {
   type IOutletRepository,
   type OutletRecord,
 } from './outlet.repository';
-export { VisitRepository, type IVisitRepository } from './visit.repository';
+export {
+  VisitRepository,
+  type IVisitRepository,
+  type CreateVisitInput,
+  type VisitRecord,
+} from './visit.repository';
