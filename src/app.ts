@@ -1,6 +1,8 @@
 import express, { Application, NextFunction, Request, Response } from 'express';
 import { getDBStatus } from './config/db';
 import logger from './config/logger';
+import { AppError } from './errors/AppError';
+import { createV1Router } from './routes';
 
 export const app: Application = express();
 
@@ -31,11 +33,27 @@ app.get('/health', (_req: Request, res: Response) => {
   });
 });
 
+app.use('/api/v1', createV1Router());
+
 app.use((_req: Request, res: Response) => {
   res.status(404).json({ error: 'Not Found' });
 });
 
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  if (err instanceof AppError) {
+    if (err.statusCode >= 500) {
+      logger.error({ err }, err.message);
+    } else {
+      logger.warn({ statusCode: err.statusCode, code: err.code }, err.message);
+    }
+    res.status(err.statusCode).json({
+      error: err.message,
+      code: err.code,
+      ...(err.details !== undefined ? { details: err.details } : {}),
+    });
+    return;
+  }
+
   logger.error({ err }, 'Unhandled application error.');
   res.status(500).json({ error: 'Internal Server Error' });
 });
