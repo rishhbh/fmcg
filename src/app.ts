@@ -1,4 +1,5 @@
 import express, { Application, NextFunction, Request, Response } from 'express';
+import helmet from 'helmet';
 import { getDBStatus } from './config/db';
 import logger from './config/logger';
 import { AppError } from './errors/AppError';
@@ -6,6 +7,7 @@ import { createV1Router } from './routes';
 
 export const app: Application = express();
 
+app.use(helmet());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
