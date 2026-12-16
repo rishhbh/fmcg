@@ -20,5 +20,18 @@ export const createOrderSchema = {
   body: createOrderBodySchema,
 };
 
+export const parseOrderNoteBodySchema = z.object({
+  note: z
+    .string({ message: 'note is required and must be a string.' })
+    .trim()
+    .min(1, 'note cannot be empty.')
+    .max(2000, 'note cannot exceed 2000 characters.'),
+});
+
+export const parseOrderNoteSchema = {
+  body: parseOrderNoteBodySchema,
+};
+
 export type OrderItemInput = z.infer<typeof orderItemInputSchema>;
 export type CreateOrderBody = z.infer<typeof createOrderBodySchema>;
+export type ParseOrderNoteBody = z.infer<typeof parseOrderNoteBodySchema>;

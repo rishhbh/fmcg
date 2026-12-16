@@ -14,6 +14,9 @@ export {
   orderItemInputSchema,
   createOrderBodySchema,
   createOrderSchema,
+  parseOrderNoteBodySchema,
+  parseOrderNoteSchema,
   type OrderItemInput,
   type CreateOrderBody,
+  type ParseOrderNoteBody,
 } from './order.schema';

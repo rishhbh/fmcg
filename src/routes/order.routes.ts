@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { groqClient } from '../clients';
 import { OrderController } from '../controllers/order.controller';
 import { validateRequest } from '../middleware/validate.middleware';
 import {
@@ -8,22 +9,27 @@ import {
   SalesRepRepository,
   VisitRepository,
 } from '../repositories';
-import { createOrderSchema } from '../schemas';
+import { createOrderSchema, parseOrderNoteSchema } from '../schemas';
 import { OrderService } from '../services/order.service';
+import { OrderNoteParserService } from '../services/orderNoteParser.service';
 
 export function createOrderRouter(): Router {
   const router = Router();
+
+  const productRepository = new ProductRepository();
 
   const orderService = new OrderService(
     new SalesRepRepository(),
     new OutletRepository(),
     new VisitRepository(),
-    new ProductRepository(),
+    productRepository,
     new OrderRepository(),
   );
-  const orderController = new OrderController(orderService);
+  const orderNoteParserService = new OrderNoteParserService(productRepository, groqClient);
+  const orderController = new OrderController(orderService, orderNoteParserService);
 
   router.post('/', validateRequest(createOrderSchema), orderController.createOrder);
+  router.post('/parse-note', validateRequest(parseOrderNoteSchema), orderController.parseNote);
 
   return router;
 }
