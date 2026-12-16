@@ -15,7 +15,9 @@
   "dependencies": {
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
-    "mongoose": "^9.13.6"
+    "mongoose": "^9.13.6",
+    "pino": "^10.4.0",
+    "pino-pretty": "^13.2.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",

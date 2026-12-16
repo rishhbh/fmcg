@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
-
-const DEFAULT_MONGODB_URI = 'mongodb://127.0.0.1:27017/fmcg';
+import env from './env';
+import logger from './logger';
 
 let listenersRegistered = false;
 
@@ -8,23 +8,24 @@ function registerConnectionListeners(): void {
   if (listenersRegistered) return;
   listenersRegistered = true;
 
-  mongoose.connection.on('connected', () => {
-    console.log('[db] Mongoose connected.');
-  });
-
   mongoose.connection.on('error', (err) => {
-    console.error('[db] Mongoose connection error:', err);
+    logger.error({ err }, 'Mongoose connection error.');
   });
 
   mongoose.connection.on('disconnected', () => {
-    console.log('[db] Mongoose disconnected.');
+    logger.info('Mongoose disconnected.');
   });
 }
 
 export async function connectDB(uri?: string): Promise<typeof mongoose> {
-  const mongoUri = uri ?? process.env.MONGODB_URI ?? DEFAULT_MONGODB_URI;
+  const mongoUri = uri ?? env.MONGODB_URI;
   registerConnectionListeners();
-  return mongoose.connect(mongoUri);
+  const conn = await mongoose.connect(mongoUri);
+  logger.info(
+    { host: conn.connection.host, name: conn.connection.name },
+    'Mongoose connected.',
+  );
+  return conn;
 }
 
 export async function disconnectDB(): Promise<void> {

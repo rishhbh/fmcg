@@ -1,9 +1,9 @@
-import 'dotenv/config';
+import env from './config/env';
 import { Server } from 'http';
 import app from './app';
 import { connectDB, disconnectDB } from './config/db';
+import logger from './config/logger';
 
-const PORT = Number(process.env.PORT) || 3000;
 const SHUTDOWN_TIMEOUT_MS = 10_000;
 
 let server: Server | null = null;
@@ -15,10 +15,10 @@ async function gracefulShutdown(signal: string, exitCode = 0): Promise<void> {
   }
   isShuttingDown = true;
 
-  console.log(`[server] Received ${signal}. Starting graceful shutdown...`);
+  logger.info({ signal }, 'Received shutdown signal. Starting graceful shutdown...');
 
   const forceExitTimer = setTimeout(() => {
-    console.error('[server] Graceful shutdown timed out. Forcing exit.');
+    logger.error('Graceful shutdown timed out. Forcing exit.');
     process.exit(1);
   }, SHUTDOWN_TIMEOUT_MS);
   forceExitTimer.unref();
@@ -28,16 +28,16 @@ async function gracefulShutdown(signal: string, exitCode = 0): Promise<void> {
       await new Promise<void>((resolve, reject) => {
         server!.close((err) => (err ? reject(err) : resolve()));
       });
-      console.log('[server] HTTP server closed.');
+      logger.info('HTTP server closed.');
     }
 
     await disconnectDB();
-    console.log('[db] Mongoose connection closed.');
+    logger.info('Mongoose connection closed.');
 
     clearTimeout(forceExitTimer);
     process.exit(exitCode);
   } catch (err) {
-    console.error('[server] Error during graceful shutdown:', err);
+    logger.error({ err }, 'Error during graceful shutdown.');
     clearTimeout(forceExitTimer);
     process.exit(1);
   }
@@ -52,12 +52,12 @@ process.on('SIGINT', () => {
 });
 
 process.on('unhandledRejection', (reason) => {
-  console.error('[server] Unhandled rejection:', reason);
+  logger.error({ err: reason }, 'Unhandled rejection.');
   void gracefulShutdown('unhandledRejection', 1);
 });
 
 process.on('uncaughtException', (err) => {
-  console.error('[server] Uncaught exception:', err);
+  logger.error({ err }, 'Uncaught exception.');
   void gracefulShutdown('uncaughtException', 1);
 });
 
@@ -65,13 +65,13 @@ async function startServer(): Promise<void> {
   try {
     await connectDB();
 
-    server = app.listen(PORT, () => {
-      console.log(`[server] Listening on port ${PORT}`);
+    server = app.listen(env.PORT, () => {
+      logger.info({ port: env.PORT }, 'Server listening.');
     });
   } catch (err) {
-    console.error('[server] Failed to start:', err);
+    logger.error({ err }, 'Failed to start server.');
     await disconnectDB().catch((closeErr) => {
-      console.error('[db] Failed to close Mongoose connection after startup error:', closeErr);
+      logger.error({ err: closeErr }, 'Failed to close Mongoose connection after startup error.');
     });
     process.exit(1);
   }
