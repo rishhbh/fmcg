@@ -11,8 +11,18 @@ import {
 } from '../models';
 
 async function seed(): Promise<void> {
+  const ifEmpty = process.argv.includes('--if-empty');
+
   try {
     await connectDB();
+
+    if (ifEmpty) {
+      const existingDistributors = await Distributor.countDocuments();
+      if (existingDistributors > 0) {
+        logger.info('Database already seeded. Skipping.');
+        return;
+      }
+    }
 
     await Promise.all([
       Order.deleteMany({}),
