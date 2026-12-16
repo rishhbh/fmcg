@@ -19,3 +19,14 @@ export {
   type CreateVisitInput,
   type VisitRecord,
 } from './visit.repository';
+export {
+  ProductRepository,
+  type IProductRepository,
+  type ProductRecord,
+} from './product.repository';
+export {
+  OrderRepository,
+  type IOrderRepository,
+  type ExecuteAtomicOrderInput,
+  type OrderRecord,
+} from './order.repository';

@@ -23,3 +23,9 @@ export class NotFoundError extends AppError {
     super(message, 404, 'NOT_FOUND', details);
   }
 }
+
+export class BusinessRuleError extends AppError {
+  constructor(code: string, message: string, statusCode = 400, details?: unknown) {
+    super(message, statusCode, code, details);
+  }
+}

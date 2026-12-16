@@ -2,7 +2,7 @@ import express, { Application, NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { getDBStatus } from './config/db';
 import logger from './config/logger';
-import { AppError } from './errors/AppError';
+import { AppError, BusinessRuleError } from './errors/AppError';
 import { createV1Router } from './routes';
 
 export const app: Application = express();
@@ -48,6 +48,15 @@ app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
     } else {
       logger.warn({ statusCode: err.statusCode, code: err.code }, err.message);
     }
+    if (err instanceof BusinessRuleError) {
+      res.status(err.statusCode).json({
+        error: err.code,
+        message: err.message,
+        ...(err.details !== undefined ? { details: err.details } : {}),
+      });
+      return;
+    }
+
     res.status(err.statusCode).json({
       error: err.message,
       code: err.code,
